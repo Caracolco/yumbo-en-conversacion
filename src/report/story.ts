@@ -1,12 +1,14 @@
 import registrosJson from '../data/registros.json';
 import evidenciasJson from '../data/evidencias.json';
 import resumenJson from '../data/resumen.json';
-import { PERIODO, RX_LABEL, TEMA_LABEL, TEMA_PROPIO_LABEL } from '../lib/config';
+import octubreJson from '../data/octubre.json';
+import { CR_LABEL, OCTUBRE, PERIODO, RX_LABEL, TEMA_LABEL, TEMA_PROPIO_LABEL } from '../lib/config';
 import { fmt } from '../lib/format';
-import type { Evidencia, Registro, Rx, TemaId, TemaPropio } from '../lib/types';
+import type { Cr, Evidencia, Registro, Rx, TemaId, TemaPropio } from '../lib/types';
 
 export const REGISTROS = registrosJson as unknown as Registro[];
 export const EVIDENCIAS = evidenciasJson as unknown as Evidencia[];
+export const EVIDENCIAS_OCTUBRE = octubreJson as unknown as Evidencia[];
 export const RESUMEN = resumenJson;
 
 export const pct = (n: number, d: number) => (d ? (n / d) * 100 : 0);
@@ -69,6 +71,16 @@ export interface Story {
   topics: { id: TemaId; label: string; n: number; frase: string }[];
   gente: number;
   conAsunto: number;
+  /** Octubre: la carta de otro aspirante al Pacto Histórico y lo que dijeron los comentarios. */
+  octubre: {
+    aspirante: string;
+    publicaciones: number;
+    comentarios: number;
+    categorias: { key: Cr; label: string; n: number; frase: string; color: string }[];
+    sinValoracion: number;
+    nombranAMunoz: number;
+    voces: Evidencia[];
+  };
   voces: Evidencia[];
   hallazgos: { cifra: string; title: string; text: string }[];
 }
@@ -92,7 +104,14 @@ const HITOS: { desde: string; hasta: string; titulo: string }[] = [
   { desde: '2026-12-07', hasta: '2026-12-07', titulo: 'Encienden el letrero de noche' },
 ];
 
-export function buildStory(registros: Registro[] = REGISTROS, evidencias: Evidencia[] = EVIDENCIAS): Story {
+const CR_DICE: Record<Exclude<Cr, 'o'>, { frase: string; color: string }> = {
+  f: { frase: 'Destacan su experiencia en el Estado y lo ven como «excelente candidato».', color: '#2E6BB0' },
+  d: { frase: 'Lo llaman «paracaidista», dicen que casi nadie lo conoce y critican la política local.', color: '#C8102E' },
+  p: { frase: 'Discuten si el Pacto Histórico y el gobierno de Petro merecen el voto en Yumbo.', color: '#13315C' },
+  c: { frase: 'Piden una consulta y mencionan a Ferney Lozano y Ronald Mayorga.', color: '#9DB3D1' },
+};
+
+export function buildStory(registros: Registro[] = REGISTROS, evidencias: Evidencia[] = EVIDENCIAS, evidenciasOctubre: Evidencia[] = EVIDENCIAS_OCTUBRE): Story {
   const total = registros.length;
 
   // Evolución por mes: de dónde viene cada publicación
@@ -159,6 +178,12 @@ export function buildStory(registros: Registro[] = REGISTROS, evidencias: Eviden
     .slice(0, 4);
   const conAsunto = todosGente.filter((r) => r.temas.length > 0).length;
 
+  // Octubre: comentarios a la nota sobre la carta de otro aspirante
+  const carreraRegs = registros.filter((r) => r.g === 'carrera');
+  const crComentarios = carreraRegs.filter((r) => r.cr);
+  const crCount = (k: Cr) => crComentarios.filter((r) => r.cr === k).length;
+  const categorias = (['f', 'd', 'p', 'c'] as const).map((key) => ({ key, label: CR_LABEL[key], n: crCount(key), ...CR_DICE[key] }));
+
   const nOtros = otros.length;
   const nPropias = propias.length;
   const medioNombran = letreroMedios.filter((r) => r.nm).length;
@@ -177,7 +202,7 @@ export function buildStory(registros: Registro[] = REGISTROS, evidencias: Eviden
     {
       cifra: `${Math.round(pct(letreroN + carreraN, total))} %`,
       title: 'Las dos grandes oleadas no tratan de su candidatura',
-      text: `El letrero (${fmt(letreroN)}, casi todas en julio) y el debate sobre otro aspirante en octubre (${fmt(carreraN)}) suman ${Math.round(pct(letreroN + carreraN, total))} % del total.`,
+      text: `El letrero (${fmt(letreroN)}, casi todas en julio) y la carta de ${OCTUBRE.aspirante} al Pacto Histórico en octubre (${fmt(carreraN)}) suman ${Math.round(pct(letreroN + carreraN, total))} % del total.`,
     },
     {
       cifra: `${medioNombran} de ${letreroMedios.length}`,
@@ -229,6 +254,15 @@ export function buildStory(registros: Registro[] = REGISTROS, evidencias: Eviden
     topics,
     gente: todosGente.length,
     conAsunto,
+    octubre: {
+      aspirante: OCTUBRE.aspirante,
+      publicaciones: carreraRegs.length,
+      comentarios: crComentarios.length,
+      categorias,
+      sinValoracion: crCount('o'),
+      nombranAMunoz: crComentarios.filter((r) => r.nm).length,
+      voces: evidenciasOctubre,
+    },
     voces: evidencias,
     hallazgos,
   };

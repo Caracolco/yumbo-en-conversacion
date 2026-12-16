@@ -1,4 +1,4 @@
-import type { Quien, Rx, Ss, TemaId, TemaPropio } from './types';
+import type { Cr, Quien, Rx, Ss, TemaId, TemaPropio } from './types';
 
 export const NOMBRE = 'Andrés Felipe Muñoz';
 export const PERIODO = { desde: '2026-01-01', hasta: '2026-12-16' };
@@ -32,3 +32,13 @@ export const RX_LABEL: Record<Rx, string> = { a: 'Lo celebran', c: 'Piden otras 
 export const QUIEN_LABEL: Record<Quien, string> = { propia: 'Sus cuentas', medio: 'Medios y cuentas de noticias', gente: 'Personas en redes' };
 
 export const PLATAFORMAS = ['Facebook', 'X', 'Instagram', 'TikTok', 'Sitios web', 'Audio y video'] as const;
+
+/** El otro nombre que enciende octubre: la carta de un aspirante al Pacto Histórico, según Diario Occidente. */
+export const OCTUBRE = { aspirante: 'John Jairo Girón', hilo: 'd5365e' };
+export const CR_LABEL: Record<Cr, string> = {
+  f: 'Lo respaldan',
+  d: 'Dudan de él o critican la política local',
+  p: 'Discuten al Pacto Histórico y a Petro',
+  c: 'Hablan de la consulta o de otros nombres',
+  o: 'Respuestas y mensajes sin valoración',
+};

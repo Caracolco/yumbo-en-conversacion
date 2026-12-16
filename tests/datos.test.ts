@@ -114,6 +114,40 @@ describe('sentimiento dirigido a él', () => {
   });
 });
 
+describe('octubre: la carta de John Jairo Girón', () => {
+  const comentarios = REGISTROS.filter((r) => r.g === 'carrera' && r.t === 'Comentario');
+
+  it('93 comentarios de una misma nota, cada uno con una sola etiqueta', () => {
+    expect(comentarios).toHaveLength(93);
+    expect(new Set(comentarios.map((r) => r.hilo)).size).toBe(1);
+    for (const r of comentarios) expect(['f', 'd', 'p', 'c', 'o'], r.id).toContain(r.cr);
+    for (const r of REGISTROS.filter((x) => x.g !== 'carrera' || x.t !== 'Comentario')) expect(r.cr, r.id).toBeUndefined();
+  });
+
+  it('9 lo respaldan, 27 dudan o critican, 15 discuten al partido, 7 hablan de la consulta y 35 sin valoración', () => {
+    const c = (k: string) => comentarios.filter((r) => r.cr === k).length;
+    expect([c('f'), c('d'), c('p'), c('c'), c('o')]).toEqual([9, 27, 15, 7, 35]);
+    expect(story.octubre.categorias.map((x) => x.n)).toEqual([9, 27, 15, 7]);
+    expect(story.octubre.sinValoracion).toBe(35);
+  });
+
+  it('ningún comentario del hilo nombra a Andrés Felipe Muñoz', () => {
+    expect(comentarios.filter((r) => r.nm)).toHaveLength(0);
+    expect(story.octubre.nombranAMunoz).toBe(0);
+  });
+
+  it('las tres citas existen en la base como comentarios del hilo, con enlace y sin cuentas', () => {
+    expect(story.octubre.voces).toHaveLength(3);
+    const porFila = new Map(cls.map((r) => [Number(r.fila), r]));
+    for (const e of story.octubre.voces) {
+      expect(porFila.get(e.fila)?.grupo, `fila ${e.fila}`).toBe('carrera');
+      expect(porFila.get(e.fila)?.id).toBe(e.id);
+      expect(e.url).toMatch(/^https:\/\//);
+      expect(e.texto).not.toMatch(/@\w/);
+    }
+  });
+});
+
 describe('evidencias', () => {
   it('son cinco, existen en la base, tienen enlace público y tonos variados', () => {
     expect(EVIDENCIAS).toHaveLength(5);

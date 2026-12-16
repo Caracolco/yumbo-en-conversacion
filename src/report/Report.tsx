@@ -6,6 +6,7 @@ import { buildStory, type Story } from './story';
 import { EASE } from './ui';
 import Portada from './chapters/Portada';
 import Yumbo from './chapters/Yumbo';
+import Octubre from './chapters/Octubre';
 import Munoz from './chapters/Munoz';
 import Medios from './chapters/Medios';
 import Temas from './chapters/Temas';
@@ -21,7 +22,7 @@ interface Chapter {
 
 export const CHAPTERS: Chapter[] = [
   { id: 'portada', label: 'Portada', steps: [''], render: (s, _, go) => <Portada s={s} onStart={() => go(1)} /> },
-  { id: 'yumbo', label: '¿Qué está pasando?', steps: [''], render: (s) => <Yumbo s={s} /> },
+  { id: 'yumbo', label: '¿Qué está pasando?', steps: ['Evolución', 'Octubre'], render: (s, step) => (step === 1 ? <Octubre s={s} /> : <Yumbo s={s} />) },
   { id: 'munoz', label: 'Andrés Felipe Muñoz', steps: [''], render: (s) => <Munoz s={s} /> },
   { id: 'medios', label: 'Medios y gente', steps: [''], render: (s) => <Medios s={s} /> },
   { id: 'temas', label: 'Los temas', steps: [''], render: (s) => <Temas s={s} /> },

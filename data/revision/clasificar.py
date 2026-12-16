@@ -80,6 +80,18 @@ RX_MANUAL = {
 }
 RX_FIJO = {f: k for k, fs in RX_MANUAL.items() for f in fs}
 
+# Comentarios sobre la carta de John Jairo Girón al Pacto Histórico (hilo de octubre), revisados uno a uno:
+# f lo respaldan · d dudan de él o critican la política local · p discuten al Pacto Histórico, a Petro o a la izquierda
+# c hablan de la consulta o de otros nombres · o respuestas, preguntas y mensajes sin valoración
+CR_MANUAL = {
+    'f': [71, 98, 104, 110, 135, 138, 153, 155, 157],
+    'd': [63, 73, 74, 75, 78, 80, 81, 84, 87, 88, 99, 101, 103, 105, 109, 111, 114, 116, 117, 119, 130, 133, 136, 151, 156, 160, 162],
+    'p': [65, 66, 67, 72, 77, 92, 93, 106, 108, 112, 134, 139, 141, 154, 161],
+    'c': [82, 83, 94, 137, 142, 152, 163],
+    'o': [61, 64, 70, 76, 79, 89, 90, 91, 95, 100, 107, 113, 115, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 131, 132, 143, 144, 145, 146, 147, 148, 149, 150, 158, 159],
+}
+CR_FIJO = {f: k for k, fs in CR_MANUAL.items() for f in fs}
+
 # Sentimiento dirigido a él (solo menciones de terceros que lo nombran). Revisión manual por fila.
 # p=favorable, n=crítico, u=informativo o sin valoración sobre él, m=mixto, d=no determinable
 SS = {
@@ -208,9 +220,9 @@ def main():
         elif grupo != 'x' and quien != 'medio':
             temas = TEMA_DE.get(f, [])
         out.append(dict(fila=f, id=r['id'], fecha=r['Created'][:10], plataforma=plataforma(r), formato=formato(r), grupo=grupo, quien=quien,
-                        autor_medio=a, nombra='1' if NOMBRA.search(t) else '0', let='1' if (LETRERO.search(t) or hilo in HILO_LETRERO) and grupo != 'x' else '0', ss=ss, rx=rx, temas=','.join(temas), hilo=hilo,
+                        autor_medio=a, nombra='1' if NOMBRA.search(t) else '0', let='1' if (LETRERO.search(t) or hilo in HILO_LETRERO) and grupo != 'x' else '0', ss=ss, rx=rx, cr=(CR_FIJO.get(f, '') if grupo == 'carrera' and es_com else ''), temas=','.join(temas), hilo=hilo,
                         motivo=motivo, b24=(r['Sentiment'] or 'vacio').lower(), url=link))
-    head = ['fila', 'id', 'fecha', 'plataforma', 'formato', 'grupo', 'quien', 'autor_medio', 'nombra', 'let', 'ss', 'rx', 'temas', 'hilo', 'motivo', 'b24', 'url']
+    head = ['fila', 'id', 'fecha', 'plataforma', 'formato', 'grupo', 'quien', 'autor_medio', 'nombra', 'let', 'ss', 'rx', 'cr', 'temas', 'hilo', 'motivo', 'b24', 'url']
     with open(OUT, 'w', encoding='utf-8') as fh:
         fh.write('\t'.join(head) + '\n')
         for o in out:

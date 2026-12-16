@@ -1,0 +1,41 @@
+[
+ {
+  "fila": 157,
+  "id": "fbgen_1727317439401769_135904445554d292caee7ccbc64daad82b6ea2408813e79de0082018a2c6647e",
+  "fecha": "2026-10-16",
+  "plataforma": "Facebook",
+  "formato": "Comentario",
+  "autor": "Usuario de Facebook",
+  "texto": "El Dr. John Jairo Girón, es una persona con un gran sentido de pertenencia, los destinos de nuestro Municipio quedarían en muy buenas manos.",
+  "contexto": "Comentario a la nota de Diario Occidente en Facebook (16 de octubre).",
+  "url": "https://www.facebook.com/519959646804227/posts/1727317439401769",
+  "etiqueta": "Lo respaldan",
+  "tono": "favorable"
+ },
+ {
+  "fila": 114,
+  "id": "fbgen_1727317439401769_d2333bf3a74f69608e00725c31060e33b7f6d67ed29510bff8197855b4d8172e",
+  "fecha": "2026-10-17",
+  "plataforma": "Facebook",
+  "formato": "Comentario",
+  "autor": "Usuario de Facebook",
+  "texto": "Falta mucho sustento y propuestas que realmente reivindiquen y apunten a la solución real de los graves problemas sociales de Yumbo […]",
+  "contexto": "Comentario a la nota de Diario Occidente en Facebook (17 de octubre).",
+  "url": "https://www.facebook.com/519959646804227/posts/1727317439401769",
+  "etiqueta": "Dudan",
+  "tono": "critico"
+ },
+ {
+  "fila": 163,
+  "id": "fbgen_1727317439401769_beca855a99f2a9e25acedc3e5a9c37a62051d5f479ca4d715275e552cc9c32f9",
+  "fecha": "2026-10-15",
+  "plataforma": "Facebook",
+  "formato": "Comentario",
+  "autor": "Usuario de Facebook",
+  "texto": "Que compita con Ferney Lozano en la consulta.",
+  "contexto": "Comentario a la nota de Diario Occidente en Facebook (15 de octubre).",
+  "url": "https://www.facebook.com/519959646804227/posts/1727317439401769",
+  "etiqueta": "Consulta",
+  "tono": "neutral"
+ }
+]

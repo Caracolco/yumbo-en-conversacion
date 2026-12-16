@@ -2,7 +2,7 @@
 
 Informe ejecutivo interactivo sobre lo que se dice en redes y medios de **Andrés Felipe Muñoz**, exconcejal de Yumbo (Valle del Cauca) que inscribió el grupo «Mi Yumbo Primero» para buscar la Alcaldía por firmas.
 
-Seis pantallas, sin filtros ni tablas: portada, qué está pasando, qué se dice de él, medios y gente, temas y voces con hallazgos. Misma identidad gráfica que *Cartagena en Conversación*, *Barrancabermeja en Conversación* y *Pereira en Conversación*.
+Ocho pantallas en seis capítulos, sin filtros ni tablas: portada, qué está pasando, qué se dice de él, medios y gente, temas y voces con hallazgos. Misma identidad gráfica que *Cartagena en Conversación*, *Barrancabermeja en Conversación* y *Pereira en Conversación*.
 
 > Es una muestra de publicaciones digitales (1 de enero – 16 de diciembre de 2026). No es una encuesta, no mide intención de voto ni representa a la población de Yumbo.
 
@@ -32,6 +32,8 @@ npm run build    # tsc + vite build
 **Homónimos excluidos.** Cuentas «Andres Felipe Muñoz👟» y similares en X, TikTok `andres51748`, un teniente de apellido Padilla, un ingeniero de Popayán, comentaristas «Echeverry» y «Gutierrez» y un periodista deportivo.
 
 **Sentimiento.** No se usa el de Brand24. La opinión hacia él se revisó a mano en las 26 publicaciones de personas que lo nombran o le responden (17 favorables, 0 críticas, 6 sin opinión, 3 poco claras). Las reacciones al letrero (150 comentarios) y los asuntos que plantea la gente se asignaron a mano en `clasificar.py` (`RX_MANUAL`, `SS`, `TEMA_MANUAL`). Los reparos al letrero no se cuentan como críticas a él.
+
+**Octubre.** El segundo pico (95 publicaciones en octubre) es el hilo de comentarios a una nota de Diario Occidente sobre la carta abierta de John Jairo Girón al Pacto Histórico. Los 93 comentarios se etiquetaron a mano en `CR_MANUAL` (`clasificar.py`): lo respaldan (9), dudan o critican (27), discuten al Pacto Histórico o a Petro (15), hablan de la consulta u otros nombres (7) y sin valoración (35). Las tres citas de la pantalla están en `data/revision/evidencias_octubre.tsv`. Lo que se dice del aspirante son opiniones de usuarios, no hechos comprobados.
 
 **Límites.** El perfil personal de Facebook no se pudo leer (exige inicio de sesión) y la búsqueda web no halló cobertura independiente adicional sobre su candidatura. No se compara con otros aspirantes ni se infiere intención de voto.
 

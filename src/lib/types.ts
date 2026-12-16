@@ -6,6 +6,8 @@ export type Quien = 'propia' | 'medio' | 'gente';
 export type Ss = 'p' | 'n' | 'u' | 'm' | 'd';
 /** Reacción al letrero: a lo celebran, c reclaman otras prioridades, b lo toman a broma, o sin valoración. */
 export type Rx = 'a' | 'c' | 'b' | 'o';
+/** Comentarios a la carta de otro aspirante (octubre): f lo respaldan, d dudan o critican, p discuten al partido, c consulta u otros nombres, o sin valoración. */
+export type Cr = 'f' | 'd' | 'p' | 'c' | 'o';
 /** Asuntos que plantea la gente. */
 export type TemaId = 'via' | 'amb' | 'cor' | 'seg' | 'pol' | 'sal';
 /** Lo que él publica en sus cuentas (una etiqueta por publicación). */
@@ -30,6 +32,7 @@ export interface Registro {
   lt: boolean;
   ss?: Ss;
   rx?: Rx;
+  cr?: Cr;
   temas: string[];
   /** Hilo de comentarios al que pertenece (últimos seis caracteres del identificador). */
   hilo: string;

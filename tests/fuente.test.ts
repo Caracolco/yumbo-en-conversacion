@@ -65,9 +65,12 @@ describe.skipIf(!hay)('exportación original', () => {
     }
   });
 
-  it('los comentarios citados existen en la exportación con el mismo texto', () => {
-    const ev = csvToObjects(readFileSync(join(raiz, 'data/revision/evidencias.tsv'), 'utf8'), '\t');
-    expect(ev).toHaveLength(5);
+  it.each([
+    ['evidencias.tsv', 5],
+    ['evidencias_octubre.tsv', 3],
+  ])('los comentarios citados en %s existen en la exportación con el mismo texto', (archivo, n) => {
+    const ev = csvToObjects(readFileSync(join(raiz, 'data/revision', archivo), 'utf8'), '\t');
+    expect(ev).toHaveLength(n);
     const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
     for (const e of ev) {
       const fila = src[Number(e.fila) - 1];

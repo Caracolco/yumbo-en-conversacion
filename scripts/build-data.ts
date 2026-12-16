@@ -10,7 +10,7 @@ import { resolve } from 'node:path';
 import { csvToObjects, toCsv } from '../src/lib/csv';
 import { EXPORTACION } from '../src/lib/config';
 import { limpiar, tieneMojibake, unescapeHtml } from '../src/lib/text';
-import type { Evidencia, Formato, Grupo, Plataforma, Quien, Registro, Rx, Ss } from '../src/lib/types';
+import type { Cr, Evidencia, Formato, Grupo, Plataforma, Quien, Registro, Rx, Ss } from '../src/lib/types';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const p = (...s: string[]) => resolve(ROOT, ...s);
@@ -59,6 +59,7 @@ for (const c of cls) {
   if (c.quien === 'medio' && c.autor_medio) r.a = c.autor_medio;
   if (c.ss) r.ss = c.ss as Ss;
   if (c.rx) r.rx = c.rx as Rx;
+  if (c.cr) r.cr = c.cr as Cr;
   registros.push(r);
 }
 
@@ -68,28 +69,32 @@ for (const r of registros) if (r.ss === 'p' && r.p === 'X') cuentasX.set(porFila
 const favorablesX = { mensajes: [...cuentasX.values()].reduce((a, b) => a + b, 0), cuentas: cuentasX.size, cuentaTop: Math.max(...cuentasX.values()) };
 
 // 3. Evidencias: texto literal; los recortes se marcan con «[…]» y se enmascaran cuentas ajenas
-const evTsv = readFileSync(p('data/revision/evidencias.tsv'), 'utf8');
-const evidencias: Evidencia[] = [];
-for (const line of evTsv.split(/\r?\n/).slice(1).filter(Boolean)) {
-  const [fila, etiqueta, contexto, tono, fuenteNombre, desde, hasta] = line.split('\t');
-  const x = porFila.get(Number(fila));
-  const r = registros.find((q) => q.f === Number(fila));
-  if (!x || !r) throw new Error(`La evidencia ${fila} no está en la base final`);
-  const full = limpiar(`${x.Title ?? ''} ${x['Content of posts']}`);
-  let texto = full;
-  if (desde || hasta) {
-    const ini = desde ? full.indexOf(desde) : 0;
-    const fin = hasta ? full.indexOf(hasta) + hasta.length : full.length;
-    if (ini < 0 || (hasta && fin < hasta.length)) throw new Error(`Evidencia ${fila}: no se encuentra el fragmento indicado`);
-    texto = `${ini > 0 ? '[…] ' : ''}${full.slice(ini, fin).trim()}${fin < full.length ? ' […]' : ''}`;
+function leerEvidencias(archivo: string): Evidencia[] {
+  const evidencias: Evidencia[] = [];
+  for (const line of readFileSync(p(archivo), 'utf8').split(/\r?\n/).slice(1).filter(Boolean)) {
+    const [fila, etiqueta, contexto, tono, fuenteNombre, desde, hasta] = line.split('\t');
+    const x = porFila.get(Number(fila));
+    const r = registros.find((q) => q.f === Number(fila));
+    if (!x || !r) throw new Error(`La evidencia ${fila} no está en la base final`);
+    const full = limpiar(`${x.Title ?? ''} ${x['Content of posts']}`);
+    let texto = full;
+    if (desde || hasta) {
+      const ini = desde ? full.indexOf(desde) : 0;
+      const fin = hasta ? full.indexOf(hasta) + hasta.length : full.length;
+      if (ini < 0 || (hasta && fin < hasta.length)) throw new Error(`Evidencia ${fila}: no se encuentra el fragmento indicado`);
+      texto = `${ini > 0 ? '[…] ' : ''}${full.slice(ini, fin).trim()}${fin < full.length ? ' […]' : ''}`;
+    }
+    texto = texto.replace(/@[\w.-]+/g, '@usuario').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+    if (tieneMojibake(texto)) throw new Error(`La evidencia ${fila} contiene mojibake`);
+    evidencias.push({
+      fila: r.f, id: r.id, fecha: r.d, plataforma: r.p, formato: r.t, autor: fuenteNombre, texto, contexto,
+      url: unescapeHtml(x['Link to the source']), etiqueta, ...(tono ? { tono: tono as Evidencia['tono'] } : {}),
+    });
   }
-  texto = texto.replace(/@[\w.-]+/g, '@usuario').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
-  if (tieneMojibake(texto)) throw new Error(`La evidencia ${fila} contiene mojibake`);
-  evidencias.push({
-    fila: r.f, id: r.id, fecha: r.d, plataforma: r.p, formato: r.t, autor: fuenteNombre, texto, contexto,
-    url: unescapeHtml(x['Link to the source']), etiqueta, ...(tono ? { tono: tono as Evidencia['tono'] } : {}),
-  });
+  return evidencias;
 }
+const evidencias = leerEvidencias('data/revision/evidencias.tsv');
+const octubre = leerEvidencias('data/revision/evidencias_octubre.tsv');
 
 // 4. Resúmenes
 const contar = (k: (c: Record<string, string>) => string) => {
@@ -115,6 +120,7 @@ mkdirSync(p('src/data'), { recursive: true });
 mkdirSync(p('data/auditoria'), { recursive: true });
 writeFileSync(p('src/data/registros.json'), JSON.stringify(registros));
 writeFileSync(p('src/data/evidencias.json'), JSON.stringify(evidencias, null, 1));
+writeFileSync(p('src/data/octubre.json'), JSON.stringify(octubre, null, 1));
 writeFileSync(p('src/data/resumen.json'), JSON.stringify(resumen, null, 1));
 writeFileSync(p('data/auditoria/resumen_interno.json'), JSON.stringify(interno, null, 1));
 writeFileSync(

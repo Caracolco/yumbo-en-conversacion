@@ -29,9 +29,10 @@ const texto = () => document.querySelector('main')?.textContent ?? '';
 const pantallas = CHAPTERS.flatMap((c) => c.steps.map((_, k) => `#/${c.id}${k ? `/${k}` : ''}`));
 
 describe('estructura', () => {
-  it('seis capítulos y siete pantallas como máximo', () => {
+  it('seis capítulos y ocho pantallas como máximo', () => {
     expect(CHAPTERS.map((c) => c.label)).toEqual(['Portada', '¿Qué está pasando?', 'Andrés Felipe Muñoz', 'Medios y gente', 'Los temas', 'Voces y hallazgos']);
-    expect(pantallas.length).toBeLessThanOrEqual(7);
+    expect(pantallas.length).toBeLessThanOrEqual(8);
+    expect(pantallas).toContain('#/yumbo/1');
   });
 
   it('la navegación lateral lista los seis capítulos', () => {
@@ -73,7 +74,7 @@ describe('lenguaje sencillo', () => {
   });
 
   it('cada pantalla de contenido cierra con una conclusión de dos frases como máximo', () => {
-    for (const h of ['#/yumbo', '#/munoz', '#/medios', '#/temas']) {
+    for (const h of ['#/yumbo', '#/yumbo/1', '#/munoz', '#/medios', '#/temas']) {
       const { unmount } = abrir(h);
       const conclusion = [...document.querySelectorAll('main p')].filter((p) => p.className.includes('text-navy-900') && p.className.includes('leading-relaxed')).pop();
       expect(conclusion, h).toBeTruthy();
@@ -100,7 +101,32 @@ describe('cifras del texto = cifras de la base', () => {
     expect(story.months.reduce((a, m) => a + m.total, 0)).toBe(story.total);
     expect(story.peaks).toHaveLength(2);
     expect(story.peaks.map((p) => p.causa)).toEqual(['letrero', 'carrera']);
+    expect(headline()).toMatch(/carta de John Jairo Girón en octubre/);
     expect(t).toContain(`${Math.round(story.picosShare)} %`);
+  });
+
+  it('Octubre: el nombre del otro aspirante, qué se dijo y cuántos comentarios hay de cada tipo', () => {
+    abrir('#/yumbo/1');
+    const t = texto();
+    const o = story.octubre;
+    expect(headline()).toBe('La carta de John Jairo Girón al Pacto Histórico encendió octubre');
+    expect(t).toMatch(/según Diario Occidente/);
+    expect(o.comentarios).toBe(93);
+    expect(t).toContain(fmt(o.comentarios));
+    for (const c of o.categorias) {
+      expect(t).toContain(c.label);
+      expect(t).toContain(fmt(c.n));
+    }
+    expect(o.categorias.reduce((a, c) => a + c.n, 0) + o.sinValoracion).toBe(o.comentarios);
+    expect(o.nombranAMunoz).toBe(0);
+    expect(t).toMatch(/Ninguno menciona a Andrés Felipe Muñoz/);
+    // las citas son comentarios reales con enlace a la nota original
+    const enlaces = [...document.querySelectorAll('main a[href^="https://"]')];
+    expect(enlaces).toHaveLength(o.voces.length);
+    for (const e of o.voces) {
+      expect(t).toContain(e.texto.slice(0, 30));
+      expect(enlaces.some((a) => a.getAttribute('href') === e.url)).toBe(true);
+    }
   });
 
   it('Andrés Felipe Muñoz: 144 publicaciones, 98 propias y 46 de otros; opiniones por tipo', () => {
@@ -181,9 +207,11 @@ describe('navegación', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Siguiente' })));
     expect(window.location.hash).toBe('#/yumbo');
     await act(async () => fireEvent.keyDown(window, { key: 'ArrowRight' }));
+    expect(window.location.hash).toBe('#/yumbo/1');
+    await act(async () => fireEvent.keyDown(window, { key: 'ArrowRight' }));
     expect(window.location.hash).toBe('#/munoz');
     await act(async () => fireEvent.keyDown(window, { key: 'ArrowLeft' }));
-    expect(window.location.hash).toBe('#/yumbo');
+    expect(window.location.hash).toBe('#/yumbo/1');
   });
 
   it('Inicio y Fin saltan a los extremos; el botón siguiente se desactiva al final', async () => {

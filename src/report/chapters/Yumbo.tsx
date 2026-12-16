@@ -90,7 +90,7 @@ export default function Yumbo({ s }: { s: Story }) {
   const dic = s.months.find((m) => m.month === '2026-12');
   const [a, b] = s.peaks;
   return (
-    <Slide headline="La conversación se enciende dos veces: por el letrero de Yumbo en julio y por otro aspirante en octubre">
+    <Slide headline={`La conversación se enciende dos veces: por el letrero de Yumbo en julio y por la carta de ${s.octubre.aspirante} en octubre`}>
       <div className="grid items-center gap-8 md:grid-cols-[minmax(0,0.7fr)_minmax(0,2fr)] md:gap-12">
         <Reveal>
           <Stat value={s.total} size="xl" label="publicaciones sobre Yumbo y su política en 2026, en redes y medios" />
