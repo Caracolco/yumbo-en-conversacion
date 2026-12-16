@@ -1,0 +1,29 @@
+{
+ "generado": "2026-12-16",
+ "exportacion": {
+  "filas": 798,
+  "idsUnicos": 768,
+  "filasRepetidas": 30
+ },
+ "pertinentes": 391,
+ "porGrupo": {
+  "x": 377,
+  "carrera": 96,
+  "propia": 98,
+  "el": 46,
+  "letrero": 151
+ },
+ "porMotivoExclusion": {
+  "ajeno": 284,
+  "homonimo": 39,
+  "hilo sobre otro aspirante (Cali)": 2,
+  "institucional": 52
+ },
+ "sentimientoBrand24EnPertinentes": {
+  "neutral": 301,
+  "positive": 53,
+  "vacio": 7,
+  "negative": 30
+ },
+ "nota": "El sentimiento de Brand24 no se usa en el informe; la opinión dirigida a él y las reacciones al letrero se revisaron comentario por comentario."
+}
